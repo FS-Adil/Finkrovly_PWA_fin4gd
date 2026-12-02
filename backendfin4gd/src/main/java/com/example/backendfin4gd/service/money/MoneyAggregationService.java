@@ -16,6 +16,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -171,7 +172,7 @@ public class MoneyAggregationService {
                         .map(organization ->
                                 CompletableFuture.supplyAsync(
                                         () -> loadOrganizationMoney(
-                                                organization, from, to
+                                                userId, organization, from, to
                                         ),
                                         moneyExecutor
                                 )
@@ -215,6 +216,7 @@ public class MoneyAggregationService {
     }
 
     private OrganizationMoneyResponse loadOrganizationMoney(
+            UUID userId,
             UserOrganizationResponse organization,
             Instant from,
             Instant to
@@ -232,12 +234,25 @@ public class MoneyAggregationService {
         }
 
         try {
+
+            IgnoredCashDesksResponse ignoredResponse =
+                    authOrganizationServiceClient.getIgnoredCashDesks(
+                            userId,
+                            organization.organizationId()
+                    );
+
+            Set<String> ignoredCashDeskIds =
+                    Set.copyOf(ignoredResponse.cashDeskIds());
+
             DataServiceMoneyResponse data =
                     dataServiceMoneyClient.getOrganizationMoney(
                             organization, from, to
                     );
 
-            return aggregateOrganization(organization, data);
+            DataServiceMoneyResponse filteredData =
+                    filterIgnoredCashDesks(data, ignoredCashDeskIds);
+
+            return aggregateOrganization(organization, filteredData);
 
         } catch (ResponseStatusException exception) {
             log.warn(
@@ -265,6 +280,36 @@ public class MoneyAggregationService {
         }
     }
 
+    private DataServiceMoneyResponse filterIgnoredCashDesks(
+            DataServiceMoneyResponse data,
+            Set<String> ignoredCashDeskIds
+    ) {
+        if (data == null || data.cashDesks() == null || data.cashDesks().isEmpty()) {
+            return data;
+        }
+
+        if (ignoredCashDeskIds == null || ignoredCashDeskIds.isEmpty()) {
+            return data;
+        }
+
+        List<CashDeskMoneyResponse> filteredCashDesks =
+                data.cashDesks().stream()
+                        .filter(cashDesk ->
+                                cashDesk != null
+                                        && !ignoredCashDeskIds.contains(
+                                        cashDesk.cashDeskId()
+                                )
+                        )
+                        .toList();
+
+        return new DataServiceMoneyResponse(
+                data.organizationId(),
+                data.organizationCode(),
+                data.periodFrom(),
+                data.periodTo(),
+                filteredCashDesks
+        );
+    }
 
     /**
      * Проверка данных организации из Auth Service.

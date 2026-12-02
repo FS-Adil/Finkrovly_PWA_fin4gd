@@ -1,6 +1,7 @@
 package com.example.backendfin4gd.service;
 
 import com.example.backendfin4gd.dto.UserOrganizationResponse;
+import com.example.backendfin4gd.dto.money.IgnoredCashDesksResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -68,6 +69,58 @@ public class AuthOrganizationServiceClient {
             log.error(
                     "Failed to get organizations from Auth Service for userId: {}",
                     userId,
+                    exception
+            );
+
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Auth Service is unavailable"
+            );
+        }
+    }
+
+    public IgnoredCashDesksResponse getIgnoredCashDesks(
+            UUID userId,
+            UUID organizationId
+    ) {
+        if (userId == null || organizationId == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "userId and organizationId are required"
+            );
+        }
+
+        log.debug(
+                "--> getIgnoredCashDesks --> userId: {}, organizationId: {}",
+                userId,
+                organizationId
+        );
+
+        try {
+            IgnoredCashDesksResponse response = restClient.get()
+                    .uri(
+                            "/internal/organizations/user/{userId}/organization/{organizationId}/ignored-cash-desks",
+                            userId,
+                            organizationId
+                    )
+                    .header("X-Internal-Service-Secret", internalSecret)
+                    .retrieve()
+                    .body(IgnoredCashDesksResponse.class);
+
+            if (response == null || response.cashDeskIds() == null) {
+                return new IgnoredCashDesksResponse(
+                        organizationId,
+                        List.of()
+                );
+            }
+
+            return response;
+
+        } catch (RestClientException exception) {
+            log.error(
+                    "Failed to get ignored cash desks from Auth Service. userId: {}, organizationId: {}",
+                    userId,
+                    organizationId,
                     exception
             );
 
