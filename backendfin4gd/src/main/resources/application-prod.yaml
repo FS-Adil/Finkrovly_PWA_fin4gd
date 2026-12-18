@@ -85,6 +85,11 @@ app:
           stock-path: ${DATA_SERVICE_A_SD_STOCK_PATH}
           money-path: ${DATA_SERVICE_A_SD_MONEY_PATH}
           internal-secret: ${DATA_SERVICE_A_SD_SECRET}
+        m_ak:
+          base-url: ${DATA_SERVICE_M_AK_BASE_URL}
+          stock-path: ${DATA_SERVICE_M_AK_STOCK_PATH}
+          money-path: ${DATA_SERVICE_M_AK_MONEY_PATH}
+          internal-secret: ${DATA_SERVICE_M_AK_SECRET}
 
   session:
     cookie-secure: ${SESSION_COOKIE_SECURE}
