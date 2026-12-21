@@ -84,88 +84,6 @@ public class MoneyAggregationService {
             );
         }
 
-//        List<OrganizationMoneyResponse> organizationResults =
-//                new ArrayList<>();
-//
-//        BigDecimal globalOpening = ZERO;
-//        BigDecimal globalIncome = ZERO;
-//        BigDecimal globalExpense = ZERO;
-//
-//        // Каждая организация загружается независимо.
-//        for (UserOrganizationResponse organization : organizations) {
-//
-//            // Некорректная организация не прерывает запрос,
-//            // а отображается как «данные не загружены».
-//            if (!isValidOrganization(organization)) {
-//
-//                log.warn(
-//                        "Auth Service returned invalid organization data: {}",
-//                        organization
-//                );
-//
-//                organizationResults.add(
-//                        unavailableOrganization(
-//                                organization,
-//                                INVALID_ORGANIZATION_REASON
-//                        )
-//                );
-//
-//                continue;
-//            }
-//
-//            try {
-//
-//                DataServiceMoneyResponse data =
-//                        dataServiceMoneyClient.getOrganizationMoney(
-//                                organization, from, to
-//                        );
-//
-//                OrganizationMoneyResponse result =
-//                        aggregateOrganization(organization, data);
-//
-//                organizationResults.add(result);
-//
-//                // В общие итоги включаем только успешно загруженные данные.
-//                globalOpening = globalOpening.add(result.openingBalance());
-//                globalIncome = globalIncome.add(result.totalIncome());
-//                globalExpense = globalExpense.add(result.totalExpense());
-//
-//            } catch (ResponseStatusException exception) {
-//
-//                log.warn(
-//                        "Money data unavailable for organization: {}. Reason: {}",
-//                        organization.organizationCode(),
-//                        exception.getReason()
-//                );
-//
-//                organizationResults.add(
-//                        unavailableOrganization(
-//                                organization,
-//                                exception.getReason()
-//                        )
-//                );
-//
-//            } catch (RuntimeException exception) {
-//
-//                // Страховка: любая неожиданная ошибка остаётся
-//                // внутри одной организации.
-//                log.error(
-//                        "Unexpected error while loading money for organization: {}",
-//                        organization.organizationCode(),
-//                        exception
-//                );
-//
-//                organizationResults.add(
-//                        unavailableOrganization(
-//                                organization,
-//                                INTERNAL_ERROR_REASON
-//                        )
-//                );
-//            }
-//        }
-
-//        boolean partialData = organizationResults.stream()
-//                .anyMatch(organization -> !organization.dataLoaded());
 
         List<CompletableFuture<OrganizationMoneyResponse>> futures =
                 organizations.stream()
@@ -494,24 +412,7 @@ public class MoneyAggregationService {
     /**
      * Проверка сумм статьи.
      */
-//    private void validateItem(CashFlowItemMoneyResponse item) {
-//
-//        if (item.income() == null || item.expense() == null) {
-//
-//            throw new ResponseStatusException(
-//                    HttpStatus.BAD_GATEWAY,
-//                    "Data Service returned incomplete cash flow item data"
-//            );
-//        }
-//
-//        if (item.income().signum() < 0 || item.expense().signum() < 0) {
-//
-//            throw new ResponseStatusException(
-//                    HttpStatus.BAD_GATEWAY,
-//                    "Income and expense cannot be negative"
-//            );
-//        }
-//    }
+
 
     private void validateItem(CashFlowItemMoneyResponse item) {
         if (item.income() == null || item.expense() == null) {

@@ -89,9 +89,10 @@ public class DataServiceMoneyClient {
         try {
 
             log.info(
-                    "-->getOrganizationMoney-->{}-->{}",
+                    "-->getOrganizationMoney-->{}-->{}-->{}",
                     route.getBaseUrl(),
-                    route.getMoneyPath()
+                    route.getMoneyPath(),
+                    route.getInternalSecret()
             );
 
             // 4. Выполняем запрос с внутренним секретом и периодом.

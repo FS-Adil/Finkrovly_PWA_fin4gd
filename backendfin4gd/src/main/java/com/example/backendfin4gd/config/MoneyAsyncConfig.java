@@ -14,7 +14,7 @@ public class MoneyAsyncConfig {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
 
         // Базовое количество параллельных задач.
-        executor.setCorePoolSize(6);
+        executor.setCorePoolSize(7);
 
         // Максимум одновременных задач при высокой нагрузке.
         executor.setMaxPoolSize(10);
